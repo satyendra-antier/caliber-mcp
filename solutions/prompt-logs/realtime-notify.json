@@ -1,0 +1,47 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "For 50M users and 100k notif/s, why does fan-out-on-write fail the 5s SLO for a 10M-follower account? Show the arithmetic.",
+    "responseText": "10e6 writes / 100k per sec = 100s exclusive capacity for one post. Hybrid: write path only below 10k followers; celebrities write one outbox row."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Unread badge cannot COUNT(*) the inbox on every page load. What do we store and when do we INCR/DECR?",
+    "responseText": "Denormalized unread:{userId}. INCR only on INSERT RETURNING, DECR on open and on hide of unopened retract. Celebrity not 10M INCRs."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Kafka workers are at-least-once. Which unique key stops duplicate toasts and double unread?",
+    "responseText": "UNIQUE (recipient_id, event_id) ON CONFLICT DO NOTHING. Same postId publish is duplicate_post."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Post deleted within 10s. Notification must vanish if unopened, stay if opened. What happens to batches still in the celebrity fan-out without doubling 10M writes?",
+    "responseText": "Set retract:{postId} first. Celebrity path has no 10M writes in flight — tombstone the single outbox row (+1). Remaining live pushes abort. Opened users already materialized a row that retract does not delete."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Same retract on the regular write path when half the follower batches already inserted.",
+    "responseText": "In-flight workers skip remaining inserts. Unopened landed rows hidden + unread DECR. Opened rows kept. Followers never written get nothing."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "That 25 rows/user/day storage number looks invented. Derive 90-day bytes from the given 100k/s peak with an explicit duty cycle.",
+    "responseText": "4h at 100k/s + 20h at 20k/s = 2.88e9 inbox rows/day × 90 × 400 B = 103.68 TB raw. Not a guessed per-user rate."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "inboxFor scanning celebrityOutbox.values() is still O(all celebrity posts). Index by author and prove a user who follows one star does not scan noise posts.",
+    "responseText": "outboxByAuthor[author] capped at 50. Test: 40 other celebs, following star, celebrityPostsScanned === 1."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "1M online followers is not cheap just because it is not a DB write. Size the WS path: do we publish 1M Redis notify:{user} messages?",
+    "responseText": "No. One publish on celeb:{authorId}. 100 gateway pods × 10k local socket sends. Retract is a second message on the same channel."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Grader said the architecture diagram was missing from the explanation even though NOTES had ASCII. Put a labeled diagram with event source, queue, workers, storage, and delivery in the answer body itself.",
+    "responseText": "Added ASCII boxes plus mermaid flowchart naming Post API, Kafka, fan-out workers, inbox store, and WS gateway. Requirement 2 was FAIL without that in the notes field."
+  }
+]
