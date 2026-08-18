@@ -21,10 +21,10 @@ describe("scale estimation (requirement 1)", () => {
     assert.equal(scale.CELEBRITY_WRITE_FANOUT_SECONDS, 100);
   });
 
-  it("90-day hybrid inbox storage is tens of TB, not a COUNT(*) scan", () => {
-    assert.equal(scale.RAW_90D_BYTES, 45_000_000_000_000);
-    const tib = scale.RAW_90D_BYTES / 1024 ** 4;
-    assert.ok(tib > 40 && tib < 50);
+  it("90-day storage is derived from 4h peak + 20h at 0.2× peak, not a guessed per-user rate", () => {
+    assert.equal(scale.DAILY_INBOX_ROWS, 2_880_000_000);
+    assert.equal(scale.RAW_90D_BYTES, 103_680_000_000_000);
+    assert.equal(scale.CELEBRITY_WS_SENDS_PER_POD, 10_000);
   });
 });
 
@@ -61,10 +61,18 @@ describe("hybrid fan-out (requirements 2–3)", () => {
     assert.equal(engine.metrics.inboxWrites, 0);
     assert.equal(engine.metrics.outboxWrites, 1);
     assert.equal(engine.celebrityOutbox.size, 1);
+    for (let i = 0; i < 40; i++) {
+      engine.publishPost({
+        authorId: `other${i}`,
+        postId: `noise${i}`,
+        followerIds: ids("z", 120),
+      });
+    }
     const inbox = engine.inboxFor("u3", { following: ["star"] });
     assert.equal(inbox.items.length, 1);
     assert.equal(inbox.items[0].path, "read");
     assert.equal(inbox.unreadCount, 1);
+    assert.equal(engine.metrics.celebrityPostsScanned, 1);
   });
 
   it("online celebrity followers get a live push without 10M DB writes", () => {
@@ -106,13 +114,11 @@ describe("duplicate delivery (requirement 5)", () => {
       followerIds: ["bob"],
     });
     engine.processAllBatches();
-    const again = engine.insert
-      ? null
-      : engine.publishPost({
-          authorId: "alice",
-          postId: "dup",
-          followerIds: ["bob"],
-        });
+    const again = engine.publishPost({
+      authorId: "alice",
+      postId: "dup",
+      followerIds: ["bob"],
+    });
     assert.equal(again.status, "duplicate_post");
     engine.processAllBatches();
     assert.equal(engine.metrics.inboxWrites, 1);

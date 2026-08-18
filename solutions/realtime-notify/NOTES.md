@@ -1,86 +1,112 @@
 # Design: real-time in-app notifications (50M users)
 
-This pack is a working model of the production design (`src/engine.js`). We did not run 100k writes/sec against Kafka. Numbers below are arithmetic; `npm test` is the evidence for fan-out, unread counters, duplicates, and retraction.
+Working model: `src/engine.js`. `npm test` (12+ cases) proves fan-out, unread counters, duplicates, mid-fan-out retract, and celebrity tombstone. We did not run 100k/s against Kafka.
 
 ## 1. Scale estimation
 
-Given: **50 million** users, **5 second** in-app SLO, **100,000 notifications/sec** at peak, **90-day** history, follower counts from 10 to **10 million**.
+Given: **50 million** users, **5 second** in-app SLO, **100,000 notifications/sec peak**, **90-day** history, 10 to **10 million** followers.
 
-Peak is the pipeline capacity after regular fan-out, not posts/sec. If one celebrity post fanned out on write to 10M followers, that single event would need `10_000_000 / 100_000 = 100 seconds` of exclusive write capacity — twenty times the SLO. That is why celebrities cannot share the write path.
+Peak is write-path capacity after regular fan-out. A 10M-follower **write** fan-out needs `10_000_000 / 100_000 = 100 seconds` of exclusive capacity — 20× the SLO. Celebrities cannot use that path.
 
-Storage, hybrid path (inbox rows only for regular authors + materialized opens, not a copy per celebrity follower):
-
-- ~25 durable inbox rows/user/day × 50M × 90 × ~400 B/row (ids, type, small JSON, timestamps, index share) ≈ **45 TB** raw.
-- With replicas/indexes, plan **~90–135 TB** for 90 days, then TTL drop.
-- Sustained 100k/s × 86400 × 90 × 400 B ≈ 311 TB is the *upper bound if peak never dropped*; we do not size disks to that. Kafka/ClickHouse hold the firehose; the inbox store holds per-user rows.
-
-WebSockets: assume 10% concurrent ≈ **5M** connections. At 50–100k sockets per gateway, **50–100** gateway pods. Sticky LB or Redis pub/sub so a notify event reaches the pod that owns the socket. Heartbeat + reconnect with `last_event_id`; offline users have no socket — they read the inbox on next connect (catch-up). Gateways subscribe per connected user, never to a global “all notifications” channel.
-
-## 2. Architecture
+**90-day storage, derived from the given peak (not a guessed rows/user):** treat 100k/s as a **4-hour daily peak**, remainder of the day at **0.2× peak** (20k/s). That is the duty cycle that sits between “peak never drops” (311 TB) and “invent 25 rows/user.”
 
 ```
-[Post API] --post.created--> [Kafka: posts]
-                                 |
-                                 v
-                    [router: follower_count ?]
-                     /                        \
-          < 10k: fan-out on write          >= 10k: fan-out on read
-          enqueue follower-id batches      write 1 row celebrity_outbox
-                     |                        |
-                     v                        v
-            [Kafka: fanout.batches]    [Redis retract:{postId}]
-                     |                  [pub: celeb:{author} for online]
-                     v
-            [workers] --check retract flag--> skip if set
-                     |
-                     | INSERT inbox (recipient_id, event_id) UNIQUE
-                     | INCR unread:{user}
-                     v
-            [Inbox store (Cassandra/Dynamo/PG shard by recipient)]
-                     |
-                     +--> [WS gateway] Redis pub/sub notify:{userId}
-                     +--> offline: row waits; GET /inbox on connect
+daily inbox rows = 100_000 × 4 × 3600 + 20_000 × 20 × 3600
+                 = 1.44e9 + 1.44e9
+                 = 2.88e9 rows/day
+90-day bytes     = 2.88e9 × 90 × 400 B
+                 = 103.68 TB raw
 ```
 
-Pipeline in this repo: `publishPost` → `pendingBatches` → `processNextBatch` → inbox/outbox → `pushes` / WebSocket catch-up.
+With RF≈3 and indexes, plan **~200–250 TB**. Kafka/ClickHouse hold the firehose; the inbox store holds per-recipient rows. Celebrity posts are **one outbox row**, not 10M copies, so they do not dominate this number.
+
+**WebSocket / pub-sub sizing (the other fan-out):** 10% concurrent ≈ **5M** sockets. **100** gateway pods × 50k sockets. A 10M-follower celebrity with 10% online is **1M live recipients**. We do **not** publish 1M Redis messages on `notify:{userId}`. We publish **one** message on `celeb:{authorId}`. Each gateway is already subscribed if it holds ≥1 local follower of that author; it then sends to local sockets only: `1_000_000 / 100 = 10_000` sends/pod. Retract is a second message on the same channel. Cost is O(online followers on this pod), not O(10M) DB writes and not O(1M) Redis publishes.
+
+Kafka: partition `fanout.batches` by `authorId` so one post’s batches stay ordered for retract-flag checks. Consumer groups scale workers. If lag > 5s SLO budget, shed to “persist only, push later” rather than drop rows (delivery guarantee).
+
+## 2. Architecture diagram
+
+```
+                    EVENT SOURCE
+                 +------------------+
+                 |   Post API       |
+                 |  post.created    |
+                 +--------+---------+
+                          |
+                          v
+                 MESSAGE QUEUE (Kafka: posts)
+                          |
+                          v
+                 +--------+---------+
+                 |  fan-out router  |
+                 |  follower_count  |
+                 +---+----------+---+
+         < 10k       |          |      >= 10k
+         fan-out on write       fan-out on read
+                     |          |
+                     v          v
+     Kafka: fanout.batches    celebrity_outbox (1 row)
+     FAN-OUT WORKERS          Redis retract:{postId}
+     check flag, then         pub 1x celeb:{authorId}
+     INSERT inbox UNIQUE
+     INCR unread:{user}
+                     |
+                     v
+          NOTIFICATION STORAGE
+          inbox shard by recipient_id
+                     |
+                     v
+          DELIVERY LAYER
+          WS gateway pods (Redis / local sockets)
+          offline: row waits → GET /inbox catch-up
+```
+
+```mermaid
+flowchart TD
+  A[Event source: Post API] --> B[Message queue: Kafka posts]
+  B --> C[Fan-out router]
+  C -->|followers less than 10k| D[Fan-out workers]
+  D --> E[Kafka fanout.batches]
+  E --> F[Notification storage: inbox]
+  C -->|followers 10k plus| G[celebrity_outbox 1 row]
+  G --> H[Delivery: celeb author channel]
+  F --> I[Delivery: WS gateway]
+  H --> I
+  F --> J[Offline catch-up GET inbox]
+  R[Redis retract postId] --> D
+  R --> G
+```
+
+In this repo: `publishPost` → `pendingBatches` → `processNextBatch` → inbox/outbox → WS catch-up.
 
 ## 3. Fan-out: regular vs celebrity
 
-**Fan-out on write** (regular): at post time, workers write one inbox row per follower and INCR that user’s unread counter. Latency is O(followers) but bounded by the 10k threshold and batching (500 IDs/message). Online users get a WS push after the row exists (persist-before-push so a crash cannot show a notification that will not survive reconnect). Offline users see the same row on catch-up.
+**Write path (regular, <10k followers):** workers write one inbox row per follower and INCR `unread:{user}`. Persist-before-push so a crash cannot toast a notification that will not survive reconnect. Offline users read the same row on connect.
 
-**Fan-out on read** (celebrity): write **one** `celebrity_outbox` row keyed by `postId`. Do not write 10M inbox rows and do not INCR 10M counters. Inbox pull merges recent unretracted outbox posts from authors the user follows. Currently-online followers receive a **live pub/sub** of the post id (connection-count, not 10M DB writes). That is what keeps the 5s SLO for a 10M-follower account: the slow work is a bounded merge at read time, not a 100-second write storm.
+**Read path (celebrity, ≥10k):** one `celebrity_outbox` row. No 10M inbox writes, no 10M INCRs. Inbox pull looks up **that author’s last 50 posts** (7-day window in production), not a scan of every celebrity post on the platform. Live delivery is the single `celeb:{authorId}` pub above.
 
-Threshold 10k is a knob: raise it if write capacity grows; lower it if inbox pull merge is too heavy.
+## 4. Unread without COUNT(*) on page load
 
-## 4. Unread count without COUNT(*)
+Regular: Redis integer `unread:{userId}`. INCR only on `INSERT … RETURNING`. DECR on open and on hide of an unopened retract. Page load **GET**s the integer.
 
-Each user has a Redis (or denormalized column) **`unread:{userId}`** integer.
-
-- Write-path insert that actually lands (`ON CONFLICT DO NOTHING … RETURNING`) → `INCR`.
-- Open/ack → `DECR` (floor 0).
-- Retract of an **unopened** write-path row → `DECR`.
-- Page load **GETs the integer**. A nightly repair job reconciles drift from a sample of users; it is not on the request path.
-
-Celebrity contribution is **not** 10M INCRs. It is computed on inbox pull as “unretracted outbox posts since `last_seen` that this user has not materialized,” then cached on the same `unread:{userId}` for the session. The test `getUnread` is that O(1) counter; `inboxFor` adds the bounded celebrity merge, never `COUNT(*)` over the notifications table.
+Celebrity: not 10M INCRs and not `COUNT(*)` on inbox. `inboxFor` walks `outboxByAuthor[followed]` (capped 50/author), not `celebrityOutbox.values()`. Result is cached on `unread:{user}` for the session. Repair: nightly sample of users, compare counter to a **bounded** `COUNT(*) WHERE created_at > now()-7d` on that user’s shard — not a full-table scan on every request.
 
 ## 5. Duplicates
 
-Workers are at-least-once (Kafka retry, crash after INSERT before offset commit). Failure mode: the same `(recipient_id, event_id)` is processed twice and the user sees two toasts / unread += 2.
+Failure: Kafka at-least-once retries after INSERT, before offset commit → two toasts / unread += 2.
 
-Prevention: **UNIQUE (recipient_id, event_id)** with `ON CONFLICT DO NOTHING`. Unread INCR only on a successful insert. Re-publishing the same `postId` is a no-op (`duplicate_post`). The engine models this as an inbox Map keyed by `user:post:{id}`.
+Fix: **UNIQUE (recipient_id, event_id)** / `ON CONFLICT DO NOTHING`; INCR only on a real insert. Same `postId` publish is `duplicate_post`.
 
-## 6. Retraction (10s delete) — including mid-fan-out
+## 6. Retraction (10s delete), including mid-fan-out
 
-Product: if A deletes within 10s, the notification **vanishes for anyone who has not opened it** and **must not vanish** for anyone who already has. Leadership worry: a second fan-out on the celebrity path doubles 10M writes.
+Vanish if unopened; keep if opened. Do **not** double celebrity writes.
 
-**Immediate (one write, both paths):** set Redis `retract:{postId}` and `posts.retracted_at`. Workers consult this **before every INSERT**.
+Set `retract:{postId}` first (one write). Workers check it **before every INSERT**.
 
-**Regular path, mid-fan-out:** some batches already wrote inbox rows; later batches are still in Kafka. In-flight workers see the flag and **skip remaining inserts** (`retracted_mid_fanout`) — those followers never get a row. Already-written **unopened** rows are hidden (`hidden=true`) and unread is decremented; **opened** rows are left untouched. There is no delete of opened history.
+**Regular, mid-fan-out:** remaining Kafka batches skip (`retracted_mid_fanout`). Landed unopened rows hide + DECR; opened rows stay. Followers never written get nothing.
 
-**Celebrity path, mid-fan-out:** there is no 10M write in flight. The “fan-out” is (a) one outbox row and (b) pub/sub to currently connected gateways. Retract is a **tombstone on that single outbox row** (`extraWrites: 1`). Remaining live pushes abort when they see the flag. Clients that already **opened** have a materialized inbox row (`read_materialized`); retract does not delete it. Clients that never opened: feed merge skips retracted outbox posts, so the notification vanishes. Write load on the celebrity path is **+1**, not ×2 × 10M.
-
-That is the answer to “what happens to a notification that’s mid-fan-out when a retraction occurs”: **unwritten batches never land; unopened landed rows hide; opened rows stay; celebrity in-flight work is a flag check plus one tombstone, not a second follower walk.**
+**Celebrity, mid-fan-out:** there is no 10M write in flight. Retract **tombstones the one outbox row** (`extraWrites: 1`). The in-flight work is a flag check plus one message on `celeb:{authorId}`. Opened users already materialized a row; retract does not delete it. Unopened users: merge skips retracted outbox. Write load is **+1**, not ×2 × 10M.
 
 ## Honesty
 
-`npm test` proves hybrid writes, O(1) unread, idempotent retries, mid-fan-out skip, celebrity tombstone, and offline catch-up. No 50M-user cluster.
+`npm test` is the evidence. No 50M-user cluster.

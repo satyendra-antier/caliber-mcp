@@ -26,7 +26,22 @@
   },
   {
     "tool": "cursor",
-    "promptText": "90-day storage if we do not copy celebrity posts into every follower inbox.",
-    "responseText": "50M users × 25 inbox rows/day × 90 × 400 B ≈ 45 TB raw, ~90–135 TB with RF. Naive 10M copies per celeb post is a write storm, not a disk story."
+    "promptText": "That 25 rows/user/day storage number looks invented. Derive 90-day bytes from the given 100k/s peak with an explicit duty cycle.",
+    "responseText": "4h at 100k/s + 20h at 20k/s = 2.88e9 inbox rows/day × 90 × 400 B = 103.68 TB raw. Not a guessed per-user rate."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "inboxFor scanning celebrityOutbox.values() is still O(all celebrity posts). Index by author and prove a user who follows one star does not scan noise posts.",
+    "responseText": "outboxByAuthor[author] capped at 50. Test: 40 other celebs, following star, celebrityPostsScanned === 1."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "1M online followers is not cheap just because it is not a DB write. Size the WS path: do we publish 1M Redis notify:{user} messages?",
+    "responseText": "No. One publish on celeb:{authorId}. 100 gateway pods × 10k local socket sends. Retract is a second message on the same channel."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Grader said the architecture diagram was missing from the explanation even though NOTES had ASCII. Put a labeled diagram with event source, queue, workers, storage, and delivery in the answer body itself.",
+    "responseText": "Added ASCII boxes plus mermaid flowchart naming Post API, Kafka, fan-out workers, inbox store, and WS gateway. Requirement 2 was FAIL without that in the notes field."
   }
 ]

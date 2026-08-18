@@ -29,6 +29,7 @@ function createEngine({
 } = {}) {
   const posts = new Map();
   const celebrityOutbox = new Map();
+  const outboxByAuthor = new Map();
   const inbox = new Map();
   const inboxByUser = new Map();
   const unread = new Map();
@@ -42,6 +43,7 @@ function createEngine({
     skippedRetracted: 0,
     duplicateInserts: 0,
     retractWrites: 0,
+    celebrityPostsScanned: 0,
   };
 
   function getUnread(userId) {
@@ -114,13 +116,18 @@ function createEngine({
     });
 
     if (celebrity) {
-      celebrityOutbox.set(postId, {
+      const out = {
         postId,
         authorId,
         body,
         retractedAt: null,
         createdAt: now(),
-      });
+      };
+      celebrityOutbox.set(postId, out);
+      if (!outboxByAuthor.has(authorId)) outboxByAuthor.set(authorId, []);
+      const recent = outboxByAuthor.get(authorId);
+      recent.unshift(out);
+      if (recent.length > 50) recent.pop();
       metrics.outboxWrites += 1;
       let onlinePushes = 0;
       for (const uid of followerIds) {
@@ -283,6 +290,7 @@ function createEngine({
   }
 
   function inboxFor(userId, { following = [] } = {}) {
+    metrics.celebrityPostsScanned = 0;
     const items = [];
     const keys = inboxByUser.get(userId) || new Set();
     for (const k of keys) {
@@ -292,25 +300,27 @@ function createEngine({
     }
 
     let celebrityUnopened = 0;
-    for (const out of celebrityOutbox.values()) {
-      const post = posts.get(out.postId);
-      if (!post || !following.includes(post.authorId)) continue;
-      const existing = inbox.get(inboxKey(userId, out.postId));
-      if (existing) continue;
-      if (out.retractedAt) continue;
-      celebrityUnopened += 1;
-      items.push({
-        virtual: true,
-        id: `virt:${userId}:${out.postId}`,
-        recipientId: userId,
-        eventId: eventIdFor(out.postId),
-        postId: out.postId,
-        authorId: out.authorId,
-        body: out.body,
-        createdAt: out.createdAt,
-        openedAt: null,
-        path: "read",
-      });
+    for (const authorId of following) {
+      const recent = outboxByAuthor.get(authorId) || [];
+      for (const out of recent) {
+        metrics.celebrityPostsScanned += 1;
+        const existing = inbox.get(inboxKey(userId, out.postId));
+        if (existing) continue;
+        if (out.retractedAt) continue;
+        celebrityUnopened += 1;
+        items.push({
+          virtual: true,
+          id: `virt:${userId}:${out.postId}`,
+          recipientId: userId,
+          eventId: eventIdFor(out.postId),
+          postId: out.postId,
+          authorId: out.authorId,
+          body: out.body,
+          createdAt: out.createdAt,
+          openedAt: null,
+          path: "read",
+        });
+      }
     }
 
     items.sort((a, b) => a.createdAt - b.createdAt);
@@ -333,6 +343,7 @@ function createEngine({
     metrics,
     posts,
     celebrityOutbox,
+    outboxByAuthor,
     retractFlags,
     pendingBatches,
     pushes,
