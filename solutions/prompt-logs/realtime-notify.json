@@ -1,0 +1,32 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "For 50M users and 100k notif/s, why does fan-out-on-write fail the 5s SLO for a 10M-follower account? Show the arithmetic.",
+    "responseText": "10e6 writes / 100k per sec = 100s exclusive capacity for one post. Hybrid: write path only below 10k followers; celebrities write one outbox row."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Unread badge cannot COUNT(*) the inbox on every page load. What do we store and when do we INCR/DECR?",
+    "responseText": "Denormalized unread:{userId}. INCR only on INSERT RETURNING, DECR on open and on hide of unopened retract. Celebrity not 10M INCRs."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Kafka workers are at-least-once. Which unique key stops duplicate toasts and double unread?",
+    "responseText": "UNIQUE (recipient_id, event_id) ON CONFLICT DO NOTHING. Same postId publish is duplicate_post."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Post deleted within 10s. Notification must vanish if unopened, stay if opened. What happens to batches still in the celebrity fan-out without doubling 10M writes?",
+    "responseText": "Set retract:{postId} first. Celebrity path has no 10M writes in flight — tombstone the single outbox row (+1). Remaining live pushes abort. Opened users already materialized a row that retract does not delete."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Same retract on the regular write path when half the follower batches already inserted.",
+    "responseText": "In-flight workers skip remaining inserts. Unopened landed rows hidden + unread DECR. Opened rows kept. Followers never written get nothing."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "90-day storage if we do not copy celebrity posts into every follower inbox.",
+    "responseText": "50M users × 25 inbox rows/day × 90 × 400 B ≈ 45 TB raw, ~90–135 TB with RF. Naive 10M copies per celeb post is a write storm, not a disk story."
+  }
+]
