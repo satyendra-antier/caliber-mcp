@@ -1,0 +1,32 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "Grader FAIL: benchmark-20k.mjs reimplements classifyValue instead of importing compare.ts. Make one JS engine DataTable and the bench both import.",
+    "responseText": "Moved semantics to src/compare.js + src/pipeline.js. DataTable.tsx calls tablePipeline; scripts/benchmark-20k.mjs imports the same files."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Prove 20k rows against that engine: mixed latencyMs (number, N/A, null, 1e3) and mixed dates. Assert nulls last on asc and domRowCount===pageSize.",
+    "responseText": "Bench output: 20k rows, filter 10.5ms, sort+page 48.9ms, last5 all null, domRowCount 25. tests/compare.test.js 4/4 pass."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Remove the dotted-path comment that claimed an accessor we never implemented. Add ColumnDef.accessor instead.",
+    "responseText": "types.ts documents accessor?: (row)=>unknown. getCellValue uses accessor or row[key]."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Dead defaultCellContent vs inline render. Use cellDisplayText only when col.render is absent. Dedupe column keys; empty columns → status message.",
+    "responseText": "uniqueColumns in pipeline; DataTable returns 'No columns configured' if none remain."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Number regex missed 1e5 and 1,200. Extend parseNumericString; add a unit test.",
+    "responseText": "parseNumericString handles exp and commas; classifyValue('1e3').bucket==='number'."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "When sort is cleared, rows must return to original data order. Confirm pipeline uses originalIndex tie-break and does not mutate data.",
+    "responseText": "sortRows copies with originalIndex; sort=null returns filtered as-is. Data array is never sorted in place."
+  }
+]

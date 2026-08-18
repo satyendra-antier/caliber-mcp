@@ -1,0 +1,180 @@
+=== BeforeListing.js vs after/page.js ===
+--- app/before/BeforeListing.js	2026-08-17 19:26:39.986170610 +0530
++++ app/after/page.js	2026-08-17 19:26:44.929203652 +0530
+@@ -1,47 +1,33 @@
+ /**
+- * Shipped listing. Client root so hydration evaluates simulatedHeavyImportCost.
+- * Promo is not in the first HTML — injected after paint (CLS).
+- * Hero is an unsized JPEG with no fetchpriority (LCP).
+- * lazyHero=true is the failed experiment: loading="lazy" on the LCP image.
++ * After: Server Component listing. No simulatedHeavyImportCost on this graph.
++ * LCP: next/image priority + sized hero-opt.jpg.
++ * CLS: Promo in first HTML with min-height; card aspect-ratio; next/font optional.
++ * TBT: Reviews are a separate client chunk via next/dynamic.
+  */
+-"use client";
++import dynamic from "next/dynamic";
++import { PRODUCTS } from "../../lib/products";
++import Hero from "./Hero";
++import ProductCard from "./ProductCard";
++import Promo from "./Promo";
+ 
+-import { useEffect, useState } from "react";
+-import { simulatedHeavyImportCost } from "../../lib/simulated-heavy-import";
+-import { HERO_ALT, PRODUCTS, PROMO, formatInr } from "../../lib/products";
+-
+-export default function BeforeListing({ lazyHero = false }) {
+-  const [promo, setPromo] = useState(null);
+-
+-  useEffect(() => {
+-    const t = setTimeout(() => setPromo(PROMO), 200);
+-    return () => clearTimeout(t);
+-  }, []);
++const Reviews = dynamic(() => import("./Reviews"), {
++  loading: () => <p>Loading trail notes…</p>,
++  ssr: false,
++});
+ 
++export default function AfterListing() {
+   return (
+     <main>
+-      {promo ? <div className="promo">{promo}</div> : null}
++      <Promo />
+       <h1>Kumaon Trail Co.</h1>
+-      {lazyHero ? (
+-        <img src="/hero-unopt.jpg" alt={HERO_ALT} loading="lazy" />
+-      ) : (
+-        <img src="/hero-unopt.jpg" alt={HERO_ALT} />
+-      )}
+-      <p data-heavy={simulatedHeavyImportCost}>Poles for the Kumaon high routes.</p>
++      <Hero />
++      <p>Poles for the Kumaon high routes.</p>
+       <section className="grid">
+         {PRODUCTS.map((p) => (
+-          <article key={p.sku}>
+-            <img src="/pole.jpg" alt="" />
+-            <h2>{p.name}</h2>
+-            <p>{formatInr(p.pricePaise)}</p>
+-          </article>
++          <ProductCard key={p.sku} product={p} />
+         ))}
+       </section>
+-      <style>{`
+-        @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=auto");
+-        main { font-family: Inter, serif; }
+-        .promo { background: #f3ead8; padding: 12px 16px; }
+-      `}</style>
++      <Reviews />
+     </main>
+   );
+ }
+
+=== after/layout.js (next/font optional; not on /before) ===
+--- /dev/null	2026-08-16 21:02:27.525999801 +0530
++++ app/after/layout.js	2026-08-17 19:26:44.934203686 +0530
+@@ -0,0 +1,12 @@
++import { Inter } from "next/font/google";
++import "./after.css";
++
++const inter = Inter({
++  subsets: ["latin"],
++  display: "optional",
++  adjustFontFallback: true,
++});
++
++export default function AfterLayout({ children }) {
++  return <div className={inter.className}>{children}</div>;
++}
+
+=== after/Hero.js ===
+--- /dev/null	2026-08-16 21:02:27.525999801 +0530
++++ app/after/Hero.js	2026-08-17 19:26:42.549187744 +0530
+@@ -0,0 +1,16 @@
++import Image from "next/image";
++import hero from "../../public/hero-opt.jpg";
++import { HERO_ALT } from "../../lib/products";
++
++export default function Hero() {
++  return (
++    <div className="hero-slot">
++      <Image
++        src={hero}
++        alt={HERO_ALT}
++        priority
++        sizes="(max-width: 800px) 100vw, 800px"
++      />
++    </div>
++  );
++}
+
+=== after/ProductCard.js ===
+--- /dev/null	2026-08-16 21:02:27.525999801 +0530
++++ app/after/ProductCard.js	2026-08-17 19:26:42.788189341 +0530
+@@ -0,0 +1,20 @@
++import Image from "next/image";
++import pole from "../../public/pole.jpg";
++import { formatInr } from "../../lib/products";
++
++export default function ProductCard({ product }) {
++  return (
++    <article>
++      <Image
++        className="card-img"
++        src={pole}
++        alt=""
++        width={400}
++        height={400}
++        sizes="180px"
++      />
++      <h2>{product.name}</h2>
++      <p>{formatInr(product.pricePaise)}</p>
++    </article>
++  );
++}
+
+=== after/Promo.js ===
+--- /dev/null	2026-08-16 21:02:27.525999801 +0530
++++ app/after/Promo.js	2026-08-17 19:26:44.310199515 +0530
+@@ -0,0 +1,5 @@
++import { PROMO } from "../../lib/products";
++
++export default function Promo() {
++  return <div className="promo">{PROMO}</div>;
++}
+
+=== after/after.css (reserved promo + aspect-ratio; not global) ===
+--- /dev/null	2026-08-16 21:02:27.525999801 +0530
++++ app/after/after.css	2026-08-17 19:26:37.376153161 +0530
+@@ -0,0 +1,21 @@
++.promo {
++  min-height: 56px;
++  background: #f3ead8;
++  padding: 12px 16px;
++}
++.hero-slot {
++  aspect-ratio: 800 / 480;
++  background: #1a3d2b;
++}
++.hero-slot img {
++  width: 100%;
++  height: auto;
++  display: block;
++}
++.card-img {
++  aspect-ratio: 1 / 1;
++  width: 100%;
++  height: auto;
++  object-fit: cover;
++  background: #c4a574;
++}
+
+=== failed-lazy/page.js ===
+--- /dev/null	2026-08-16 21:02:27.525999801 +0530
++++ app/failed-lazy/page.js	2026-08-17 19:26:41.063177810 +0530
+@@ -0,0 +1,6 @@
++import BeforeListing from "../before/BeforeListing";
++
++/** Same listing as /before, but the hero is loading="lazy" — the failed LCP experiment. */
++export default function FailedLazyPage() {
++  return <BeforeListing lazyHero />;
++}

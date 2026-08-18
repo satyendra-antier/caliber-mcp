@@ -1,0 +1,27 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "Prior submit missing http-status-codes-corrections.md and cicd/manager-memo.md in pack — include full prompting-artifacts/http, cicd, react trees.",
+    "responseText": "All artifact paths bundled; prose references prompting-artifacts/ consistently."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Expand guide prose past 350 words; add 'How to read the evidence pack' section mapping each prompt to a file.",
+    "responseText": "Added evidence section linking react/http/cicd artifacts to weak→strong prompts."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Keep broken SiblingUsersDemo.hallucinated.jsx as falsifiable confident-wrong example; grep story in prose.",
+    "responseText": "Broken file preserved; confident-wrong section cites grep catch method."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Stay under 20k code field — notes in content.notes, artifacts only in code pack.",
+    "responseText": "Measured ~18.4k for artifact tree alone; notes separate."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Five substantive promptLogs showing iteration on artifacts not meta 'fix score' requests.",
+    "responseText": "Logs document missing files fix, word count, evidence mapping, size limit, iteration."
+  }
+]

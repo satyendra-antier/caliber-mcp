@@ -1,0 +1,13 @@
+{
+  "name": "ai-test-script-lab",
+  "private": true,
+  "scripts": {
+    "test": "node --test forgotPassword.rateLimit.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0"
+  }
+}

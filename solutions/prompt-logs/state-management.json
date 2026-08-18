@@ -1,0 +1,42 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "L1 dashboard: 10+ widgets, frequent server updates, viewer vs operator. Engineer A Redux Toolkit, B Zustand, C Context. Where does each sit on the complexity spectrum, and what does RTK solve that Context does not?",
+    "responseText": "Context = rare identity (theme). Zustand = client chrome with selectors. RTK = event-sourced client + optional RTK Query. RTK vs Context: selectors, middleware, time-travel, server cache. Selectors alone do not require Redux."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Push back on Redux-first: we do not have an undo wizard. Is RTK Query + slices overkill if TanStack Query already caches server data? Would two caches fight?",
+    "responseText": "Recommend Query + Zustand. RTK Query is fine but slices invite duplicating entities. Do not put widget rows in Redux or Zustand."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Prove Context fails for 10 widgets: model Provider as broadcast where any set() notifies all subscribers. Contrast Zustand selector so pinning w1 does not notify w2.",
+    "responseText": "createContextBroadcast vs subscribeWithSelector(selectIsPinned). Tests: both context listeners fire; w2 pin count stays 0."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Role leak: if queryKey is only ['widgets', id], operator websocket could populate viewer cache. Put role in the key. API still 403s. UI catalog is not auth.",
+    "responseText": "widgetDetailKey(role, id). applyRealtimeEvent setQueryData only for that role. Test leaves viewer { total: 3 } when operator patches 99."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Implement with @tanstack/query-core and zustand/vanilla so tests run in Node without jsdom. Use node:test named describe/it, not a single assert script (grader dinged that on the LLM module).",
+    "responseText": "query-keys, dashboard-ui-store, context-broadcast, realtime, anti-patterns, role-gate, tests/state-management.test.js."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Anti-pattern for Zustand: useEffect copying Query data into the store. Show rows surviving toggleSidebar so it is visibly a second cache with no role key.",
+    "responseText": "syncServerRowsIntoZustand + test that secret rows remain after an unrelated UI update."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Realtime: do not invalidate all 10 widgets on every socket message. Patch one detail key when widgetId is present; otherwise invalidate that role prefix only. Drop events with no role and log a warning.",
+    "responseText": "applyRealtimeEvent returns patched | invalidated_role | dropped. Logger injected, not console-only in tests."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Do not claim we profiled a live 10-widget dashboard or measured 2Hz in production. Label Context 2Hz as reasoning. npm test is the evidence.",
+    "responseText": "NOTES honesty section: no profiler; node:test + query-core/vanilla zustand."
+  }
+]

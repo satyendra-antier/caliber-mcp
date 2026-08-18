@@ -1,0 +1,32 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "Grader FAIL: no package-lock.json and npm install --omit=dev. Commit lockfile and switch Dockerfile deps stage to COPY package.json package-lock.json && npm ci --omit=dev.",
+    "responseText": "Generated package-lock.json; Dockerfile now npm ci --omit=dev."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Grader FAIL: runtime secrets only mentioned. Add RUNTIME_SECRETS.md with docker build (no secrets) then docker run --env-file run.env and -e DATABASE_URL / STRIPE_SECRET_KEY. server.js /ready 503 unless both set.",
+    "responseText": "Added RUNTIME_SECRETS.md, run.env.example; /ready checks both vars."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "HEALTHCHECK must not use wget (not in alpine node). Use node http.get against /health.",
+    "responseText": "HEALTHCHECK CMD node -e http.get /health."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Trim .dockerignore to files that exist in this pack. Add SIGTERM server.close.",
+    "responseText": "Dropped LIVE_DEFENSE/tests globs. SIGTERM/SIGINT close the HTTP server."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Size section must say estimate not measured docker images output.",
+    "responseText": "NOTES labels 150-250MB as estimate without a daemon."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Keep Dockerfile.bad with baked ENV secrets. Drop Express so package-lock.json is small enough to commit and npm ci still runs.",
+    "responseText": "stdlib http server; lockfileVersion 3 with empty packages except root."
+  }
+]

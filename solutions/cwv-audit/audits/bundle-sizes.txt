@@ -1,0 +1,11 @@
+Next.js 14.2.35 production build (with sharp)
+
+Route (app)                              Size     First Load JS
+┌ ○ /                                    138 B          87.4 kB
+├ ○ /_not-found                          873 B          88.1 kB
+├ ○ /after                               6.48 kB        93.7 kB
+├ ○ /before                              899 B          88.1 kB
+└ ○ /failed-lazy                         899 B          88.1 kB
++ First Load JS shared by all            87.2 kB
+
+TBT on /before is the 650ms client-eval loop (CPU), not the 88 kB shared framework.

@@ -1,0 +1,13 @@
+{
+  "name": "caliber-state-management",
+  "private": true,
+  "version": "1.0.0",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@tanstack/query-core": "^5.83.0",
+    "zustand": "^5.0.6"
+  }
+}

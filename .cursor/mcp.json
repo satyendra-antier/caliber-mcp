@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "caliber": {
+      "command": "node",
+      "args": [
+        "/home/satyendra.pandey/Desktop/Learning/caliber-mcp/mcp-server/src/index.js"
+      ],
+      "env": {
+        "CALIBER_API_URL": "https://caliber.antiers.work",
+        "CALIBER_TOKEN": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2Y2JhMzZmOC0wMjliLTRjMDgtOTE1ZC02M2FjOWIxMTg4NDAiLCJlbWFpbCI6InNhdHllbmRyYS5wYW5kZXlAYW50aWVyc29sdXRpb25zLmNvbSIsInJvbGUiOiJsZWFybmVyIiwib3JnSWQiOiJmZDc5NTUwZS0wZGI3LTQxNTUtODI4MC1lYTNjMDE4YWYxOTMiLCJqdGkiOiI2MDQ2ODI5OC0yMzc0LTRhNzItOTkxMC01ODVhZWZmYmUyNzUiLCJ0eXAiOiJtY3AiLCJpYXQiOjE3ODY1MTYxNDEsImV4cCI6MTc5NDI5MjE0MX0.eepdG7JJVNqi7CBh6KpBqIPosufhOsmd0IGj6DBXst8"
+      }
+    }
+  }
+}

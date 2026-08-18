@@ -1,0 +1,8 @@
+{
+  "name": "iac-prod-invariants",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/invariants.test.js"
+  }
+}

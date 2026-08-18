@@ -1,0 +1,8 @@
+{
+  "name": "caliber-ai-search",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "node src/server.js"
+  }
+}

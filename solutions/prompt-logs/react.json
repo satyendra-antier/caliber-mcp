@@ -1,0 +1,37 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "Quality scored 62: useUsers module cache never evicts and in-flight requests are not aborted when the last consumer unmounts. Add subscriber refcount, abort on last unsubscribe, idle TTL eviction, and a max store cap.",
+    "responseText": "subscribe now aborts AbortController when listeners.size hits 0, schedules 30s eviction, and evictOverflow drops idle stores past MAX_STORES=24."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "classifyFetchError currently treats every TypeError as network. Reproduce: TypeError('Cannot read properties of undefined') must be unknown; TypeError('Failed to fetch') stays network; AbortError returns null.",
+    "responseText": "Moved classification to classifyFetchError.js. Generic TypeError is unknown. Failed to fetch / offline is network. AbortError is ignored so UI does not flash."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "normalizeUser uses String(raw.id) so missing id becomes the string 'undefined'. Reject null/undefined/empty/'undefined' ids and dedupe lists.",
+    "responseText": "normalizeUser returns null for bad ids. normalizeUsers skips duplicates. Added unit tests that fail if String(undefined) sneaks back in."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "UsersPage, SiblingUserPicker, and SiblingUserPanel each branch on loading/error. Centralize that in UsersLoadState so siblings do not copy ErrorBanner + loading markup.",
+    "responseText": "UsersLoadState wraps ErrorBanner + loading status. All three call sites now compose it instead of duplicating if (status === error)."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Write node:test coverage for shared in-flight fetch (two subscribers, one fetch) and abort when last subscriber unmounts. Mock fetch with a slow AbortSignal.",
+    "responseText": "tests/useUsers.test.js: fetchCount===1 for two subscribers; aborted===true after last unsub. First run failed because AbortError was still classified; fixed classify then tests passed."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Re-read architecture-notes.md and make the quality-redo table match the code (TTL 30s, max 24, UsersLoadState, tests path). Keep sibling vs lift explanation.",
+    "responseText": "Notes now document eviction, abort, classifyFetchError, normalizeUser, and tests. Sibling demo still uses LayoutChrome with no selection ownership."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Grader failed lift-vs-push-down: notes said debounce lives in UserSearch but the input called onChange every keystroke. Implement 250ms local draft debounce. Also extract filterUsers, lastAccessed LRU not Map order, findSelectedUser for both containers, createSelectionStore factory.",
+    "responseText": "UserSearch now debounces draft vs committed query. usersStore uses lastAccessed eviction. Tests still pass after rename to resetUsersStoresForTests."
+  }
+]

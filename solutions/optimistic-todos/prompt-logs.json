@@ -1,0 +1,37 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "React Query todos: add, toggle, delete optimistic. onMutate snapshot, onError rollback, onSettled invalidate. Mock fails 30% configurable, tests not flaky.",
+    "responseText": "createMockApi DEFAULT_FAIL_RATE 0.3. createTodoMutations option objects for useMutation."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Race: tap complete then delete on same todo before first resolves. Naive onError resurrect. Last-action-wins per-id epoch. Not disable-all, not queue complete after delete.",
+    "responseText": "epoch.bump in onMutate. onError no-op if stale. Delete supersedes toggle."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "UX cost: we drop the superseded complete. Failed delete restores the delete snapshot which may include optimistic done until invalidateQueries.",
+    "responseText": "NOTES state that cost. Complete button disabled only while delete is last in-flight for that id."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Banner with Retry and Dismiss. Pending ellipsis per row. Do not block the rest of the list.",
+    "responseText": "createUiState banner { message, retry }. pending Set."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "TodoApp.jsx useMutation(m.add) useQuery list. Logic in mutations.js so node:test can run without jsdom.",
+    "responseText": "tests use QueryClient setQueryData and MutationCache.execute."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Test failed: await awaitOnMutate(p) unwraps the mutate promise so we waited for mutationFn. Return ticks only. Also start() was shadowed by const start = snapshot.",
+    "responseText": "rollbackIfCurrent false skips setQueryData. Race test asserts length 0 after both settle."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Do not claim a real network or screenshot. Evidence npm test. failRate 1 in rollback tests, 0 in success tests.",
+    "responseText": "NOTES honesty section."
+  }
+]

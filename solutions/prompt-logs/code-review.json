@@ -1,0 +1,42 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "Grader FAIL on 'corrected code': only escapeLike unit tests exist. Add node:test E2E for POST /users/search covering 401 missing auth, 401 tampered HMAC, 403 canSearchUsers=false, 200 with ILIKE $1 and LIMIT $2, and 429. Mock db.query must record sql+params.",
+    "responseText": "Wrote tests/usersSearch.route.test.js with an Express listen(0) harness. Mock db captures queries. mintAccessToken used for happy/403 paths."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Reject the claim that tests prove Postgres ESCAPE. Assert instead: sql includes ILIKE $1 and LIMIT $2; sql does not include the raw q string; params[0] is escapeLikeTerm wrapped in %; params[1]===25. Use q=\"50% off_now'; DROP TABLE users;--\".",
+    "responseText": "Updated 200 test. Payload stays in params[0] as %50\\% off\\_now'; DROP TABLE users;--%. SQL text has no DROP TABLE. Documented mock-db limitation in NOTES (5)."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Quality major: requireAuth silently defaults AUTH_SECRET. Fail fast if NODE_ENV=production and AUTH_SECRET unset. Warn in non-prod. Cap token length before decode (DoS).",
+    "responseText": "resolveAuthSecret() throws in production without AUTH_SECRET. MAX_TOKEN_CHARS=4096 in verifyAccessToken."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Rate limiter returns limited:false always — remove it. Evict LRU by lastAccessed when Map exceeds maxKeys, not arbitrary insertion order. createUserRateLimit({store}) and pass rateLimit into registerUsersSearch.",
+    "responseText": "incr returns {count} only. Overflow loop picks oldest lastAccessed. registerUsersSearch(app, db, { rateLimit }). 429 test injects max=3."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "NOTES overclaimed Redis inject. Add stores/redisIncrExample.js that only shows {incr} calling redis.incr/pexpire. Soften NOTES: not a Redis client, memory store is lab/single-instance.",
+    "responseText": "Added redisIncrExample.js. NOTES (5) says interface example only. Middleware awaits Promise.resolve(incr) so async stores work."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Add unit tests: verifyAccessToken malformed/tampered/expired/oversized; memory store window reset after windowMs; LRU evicts oldest when maxKeys=2.",
+    "responseText": "Tests added in usersSearch.route.test.js describe blocks. Window test sleeps 30ms after windowMs=20."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Run node --test tests/*.test.js. If 429 fires on request 1, the limiter is shared across tests — inject a fresh createUserRateLimit per app.",
+    "responseText": "Default limiter is created inside registerUsersSearch per call. 429 suite passes its own limiter. All tests green after npm install express."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Trace q=50% off_now through escapeLikeTerm then likePattern. Confirm backslash-first order vs a\\\\b%c_d fixture.",
+    "responseText": "50% off_now → 50\\% off\\_now → %50\\% off\\_now%. a\\\\b%c_d fixture still passes in escapeLike.test.js."
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "Express + TypeScript auth: POST /auth/register login refresh logout GET /me. Access JWT in JSON body, refresh httpOnly cookie. bcrypt not plaintext. Map store.",
+    "responseText": "createAuthService + createApp. Register 201, login 200, refresh rotates, logout 204, /me Bearer 401 on missing/expired."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Mobile flaky airport wifi logs people out mid-session. Security wants single-use refresh and replay detection. Not just a longer TTL. Rotation plus reuse detection plus a 15s grace for lost Set-Cookie retries.",
+    "responseText": "rotateRefresh: first use mints successor. Same hash within REFRESH_GRACE_MS returns successorRaw. After grace revokeFamily and 401 refresh_reuse."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "TTL: access 15m so stolen bearer dies; refresh 7d session; grace 15s not minutes. State remaining attack and UX cost in NOTES.",
+    "responseText": "Grace replay still works for 15s. Late retry after 15s logs the family out. Access JWT not killed on logout."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Store SHA-256 of refresh, never the long-term raw except successorRaw for the grace window. Cookie path=/auth HttpOnly SameSite=Lax.",
+    "responseText": "hashRefresh sha256. setRefreshCookie httpOnly. COOKIE_SECURE only if env 1."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "GET /me: missing Bearer 401 missing_token; jwt expired 401 token_expired; bad sig 401 invalid_token. Login unknown email same 401 invalid_credentials as bad password.",
+    "responseText": "readAccess maps TokenExpiredError. login bcrypt.compare fail and missing user both unauthorized invalid_credentials."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "node:test named cases for httpOnly Set-Cookie, bcrypt $2 prefix, grace retry same successor, reuse after grace revokes successor too.",
+    "responseText": "tests/auth.test.ts HTTP + clock-injected rotation tests."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Test failed: refresh accessToken strictly unequal — same JWT in one second (iat/exp). assert.rejects on sync rotateRefresh threw before Promise.resolve. Add jti; use assert.throws.",
+    "responseText": "signAccess adds jti randomBytes. Reuse test uses assert.throws for refresh_reuse and invalid_refresh after grace."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Do not claim HTTPS or a production JWT denylist. Evidence is npm test. JWT_SECRET required in index.ts.",
+    "responseText": "NOTES honesty: bcrypt rounds 4 in test. index throws if JWT_SECRET missing."
+  }
+]

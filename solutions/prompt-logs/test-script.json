@@ -1,0 +1,22 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "Generate Jest+Supertest tests for POST /auth/forgot-password: max 3 per email per 15-min window starting at first request; 4th → 429 + Retry-After; isolated emails; always 200 with exact anti-enumeration message. Do not invent headers/status codes.",
+    "responseText": "Draft covered 3+429 and fake timers but hallucinated 404 for unknown email, 400 for invalid email, X-RateLimit-* headers, loose message regex, and reset-from-last-request."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Diff the AI draft against my manual cases M1–M10. Flag every assertion not in the spec and fix window anchoring to first request. Add cross-email isolation and Retry-After numeric range.",
+    "responseText": "Removed 404/400/X-RateLimit asserts; exact message equality; isolation test; Retry-After integer ≤900; reset at t0+15min from first hit."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Make the corrected suite CI-runnable: provide a tiny Express app with injectable __setNow/__resetForgotPasswordState matching the window-from-first-request semantics, and a concurrent burst test.",
+    "responseText": "Added src/app.js reference implementation and concurrent Promise.all burst expectations (≤3×200, ≥1×429)."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Pre-submit: NOTES must include all 6 deliverables — manual cases, exact prompt+tool, full AI script, comparison with hallucinations, corrected script, one-sentence trust rule.",
+    "responseText": "NOTES.md sections (1)–(6) complete; AI draft file + corrected test + app in pack."
+  }
+]

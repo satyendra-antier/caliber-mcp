@@ -1,0 +1,17 @@
+{
+  "name": "kumaon-trail-cwv",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/invariants.test.js",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "^14.2.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "sharp": "^0.35.3"
+  }
+}

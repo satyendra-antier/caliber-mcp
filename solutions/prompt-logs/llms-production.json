@@ -1,0 +1,32 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "L1 When and How to Use LLMs in Production: for each of three PM features (RAG support replies, LLM bug severity, NL-to-SQL) pick build, modify, or do not build. Severity is a closed enum that pages people — is deterministic code better?",
+    "responseText": "Build support RAG drafts (human Send). Modify severity: rules first, LLM as ai_hint only. Do not build NL-to-SQL."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Architecture for the RAG draft: what goes in the prompt, failure/timeout, how to test without calling a live model.",
+    "responseText": "System + delimited kb chunks + fenced ticket. JSON cite_ids must be subset of retrieved ids. Weak retrieval or 8s timeout → ESCALATE template. Unit-test validator and timeout stub."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Identify one prompt injection in the three proposals and a mitigation that is not 'the model will refuse'.",
+    "responseText": "Ticket text in the support prompt (and NL-to-SQL user text). Fence as DATA, no tools, reject refund language unless a retrieved chunk has allowsRefund, human Send."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Estimate API cost at 1000 requests/day for the support-draft feature. Show token and price assumptions. Haiku-class not Sonnet.",
+    "responseText": "1800 in / 280 out, $0.80 and $4 per 1M tokens → $2.56/day. Optional 30% skip on weak retrieval."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Implement support-draft.js with retrievalOk, parseAndValidate ungrounded cites, refund_without_policy_chunk, and withTimeout 8s. Tests in Node assert, no Express.",
+    "responseText": "Control flow plus support-draft.test.js covering weak retrieval, timeout, and cost math 2.56/day."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Do not claim we ran production traffic or already have a 20-ticket eval. Label token counts as estimates.",
+    "responseText": "NOTES section 5 states estimates only; eval is a post-merge milestone."
+  }
+]

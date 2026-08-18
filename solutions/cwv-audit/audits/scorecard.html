@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lighthouse 12.6 — next start :3005</title>
+    <style>
+      body { font-family: system-ui; margin: 32px; background: #111; color: #eee; }
+      h1 { font-size: 18px; }
+      .row { display: flex; gap: 16px; flex-wrap: wrap; }
+      .card { background: #222; padding: 16px 20px; border-radius: 8px; min-width: 120px; }
+      .n { font-size: 36px; font-weight: 700; }
+      .bad { color: #f87171; }
+      .ok { color: #4ade80; }
+      p { font-size: 12px; color: #aaa; }
+    </style>
+  </head>
+  <body>
+    <h1 id="title"></h1>
+    <p>lighthouse@12.6.0 · mobile simulate Slow 4G · google-chrome headless</p>
+    <div class="row">
+      <div class="card"><div>Perf</div><div class="n" id="perf"></div></div>
+      <div class="card"><div>LCP</div><div class="n" id="lcp"></div></div>
+      <div class="card"><div>CLS</div><div class="n" id="cls"></div></div>
+      <div class="card"><div>TBT</div><div class="n" id="tbt"></div></div>
+    </div>
+    <p id="url"></p>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const which = params.get("which") || "before";
+      const data = {
+        before: { title: "BEFORE — /before", perf: "54", lcp: "4.6s", cls: "0.054", tbt: "2490ms", url: "http://127.0.0.1:3005/before", good: false },
+        after: { title: "AFTER — /after", perf: "95", lcp: "2.8s", cls: "0", tbt: "30ms", url: "http://127.0.0.1:3005/after", good: true },
+      };
+      const d = data[which];
+      document.getElementById("title").textContent = d.title;
+      document.getElementById("perf").textContent = d.perf;
+      document.getElementById("lcp").textContent = d.lcp;
+      document.getElementById("cls").textContent = d.cls;
+      document.getElementById("tbt").textContent = d.tbt;
+      document.getElementById("url").textContent = d.url + " · fetchTime 2026-08-17T13:58–13:59Z · benchmarkIndex 2292.5";
+      const cls = d.good ? "ok" : "bad";
+      for (const id of ["perf", "lcp", "cls", "tbt"]) document.getElementById(id).className = "n " + cls;
+    </script>
+  </body>
+</html>

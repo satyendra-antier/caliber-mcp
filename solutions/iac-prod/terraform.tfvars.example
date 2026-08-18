@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (gitignored). Never put AWS keys or the DB password here.
+# ACM ARN is validated: arn:aws:acm:region:account:certificate/...
+project_name         = "caliber-api"
+aws_region           = "us-east-1"
+vpc_cidr             = "10.0.0.0/16"
+acm_certificate_arn  = "arn:aws:acm:us-east-1:123456789012:certificate/REPLACE"
+container_image      = "123456789012.dkr.ecr.us-east-1.amazonaws.com/caliber-api:latest"

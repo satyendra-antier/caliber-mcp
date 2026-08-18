@@ -1,0 +1,27 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "Remove duplicate rest-blog-overview.md; rest-api-design.md is the only narrative. Point docs layout to rest-api/docs/* paths that match the pack.",
+    "responseText": "Deleted duplicate overview file; fixed handoff tree in rest-api-design.md."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "OpenAPI: add components.schemas for User/Post/Comment/Error, request bodies on POST/PATCH, bearerAuth security on mutations, $ref on 4xx responses.",
+    "responseText": "blog-api.yaml now has securitySchemes + schemas + wired responses."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Verify all 12 endpoints still listed in docs/endpoints.md match openapi paths after schema pass.",
+    "responseText": "Cross-checked table vs yaml paths — 12/12 aligned."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Trade-off section must stay ≥200 words after dedupe — confirm hybrid comments + cursor pagination rationale intact.",
+    "responseText": "Rejected alternatives A/B/C prose unchanged and still above word minimum."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Pre-submit: pack only rest-api/ tree + overview notes; no second copy of the essay in docs/.",
+    "responseText": "Single source of truth for narrative; supporting files in rest-api/docs and openapi/."
+  }
+]

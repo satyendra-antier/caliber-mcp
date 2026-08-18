@@ -1,0 +1,5 @@
+bucket         = "YOUR_ACCOUNT-caliber-tfstate"
+key            = "prod/terraform.tfstate"
+region         = "us-east-1"
+dynamodb_table = "caliber-tf-locks"
+encrypt        = true

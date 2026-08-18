@@ -1,0 +1,21 @@
+.promo {
+  min-height: 56px;
+  background: #f3ead8;
+  padding: 12px 16px;
+}
+.hero-slot {
+  aspect-ratio: 800 / 480;
+  background: #1a3d2b;
+}
+.hero-slot img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.card-img {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  background: #c4a574;
+}

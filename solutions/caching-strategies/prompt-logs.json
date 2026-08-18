@@ -1,0 +1,42 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "Home feed query 800ms at 500 QPS. Walk cache-aside vs write-through vs write-back vs read-through. Which one for a computed ranked feed, and why write-back is unsafe for posts?",
+    "responseText": "Cache-aside. Write-through is for PK rows. Write-back can lose posts on crash. Read-through hides ranking/blocklist in a cache library."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Stampede: when feed:v1:{user} expires, 500 concurrent misses each run 800ms. Implement singleflight so 20 parallel gets hit the DB once. Second control: soft 20s / hard 60s SWR.",
+    "responseText": "createSingleflight.doOnce per key. After soft TTL getHomeFeed returns source stale and rebuilds in background."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "TTL vs invalidate: deleting every follower feed on post is O(followers). Cap fan-out at 500, warn, let the rest wait TTL. Celebrity invalidation can be worse than the slow read.",
+    "responseText": "invalidateFeedsOnNewPost truncates at MAX_FOLLOWER_INVALIDATIONS and logs skipped count."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Consistency bug: user blocks an author but cached feed still contains their posts. Detect at serve time with a blocklist filter and a metric hook, not only after TTL.",
+    "responseText": "filterBlockedAuthors + onBlockedHit. Cache is not the ACL."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Do not use a global feed key. Put that antipattern in examples/ and do not import it from src/feed.",
+    "responseText": "examples/global-key-antipattern.js; test asserts feedKey(u1) !== feed:global."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Use CacheError with .code, node:test named cases, logger.warn fallback if caller passes {}. Inject clock and random for early refresh.",
+    "responseText": "createTtlStore({ now }), random injected, resolveLogger falls back to console.warn."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Test 'throws CacheError' failed: Missing expected exception, then unhandledRejection. async getHomeFeed rejects instead of throw. Switch to assert.rejects.",
+    "responseText": "assert.rejects(() => feed.getHomeFeed(''), err => err.code === 'invalid_user_id'). Suite green."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Do not claim a 500 QPS Redis load test. 400 concurrent queries is math (500*0.8). Evidence is node --test.",
+    "responseText": "NOTES honesty section: in-memory stand-in, no cluster, npm test only."
+  }
+]

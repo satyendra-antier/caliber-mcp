@@ -1,0 +1,27 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "HTTP passed at 73 but failed 409 Conflict coverage. Add an adjacent 409 duplicate-create correction using the same error schema, plus 401 vs 403 and 404-masking notes.",
+    "responseText": "Added 409 Conflict subsection, 401/403 distinction, 404 masking note, and replaced synthetic requestIds with gateway-stamped guidance."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Confirm the five original scenarios still have Old→New + rewritten bodies and the why-200 paragraph.",
+    "responseText": "All five remain; 409 is additive adjacent coverage. why-200 section unchanged in substance."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Any dangling openapi.yaml references that are not shipped?",
+    "responseText": "None — corrections doc is self-contained."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Word count still in the coaching 300–400 band?",
+    "responseText": "Slightly above after 409/429 notes; still a corrections doc, not a wiki."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Submit after cooldown.",
+    "responseText": "Ready for MCP submit."
+  }
+]

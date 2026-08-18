@@ -1,0 +1,7 @@
+{
+  "/_not-found/page": "app/_not-found/page.js",
+  "/before/page": "app/before/page.js",
+  "/failed-lazy/page": "app/failed-lazy/page.js",
+  "/page": "app/page.js",
+  "/after/page": "app/after/page.js"
+}

@@ -1,0 +1,328 @@
+{
+  "tool": "lighthouse@12.6.0",
+  "chrome": "/usr/bin/google-chrome",
+  "note": "Extracted from full navigation JSON (audits/raw/*.json, ~2MB each, not uploaded). requestedUrl is next start :3005.",
+  "before": {
+    "lighthouseVersion": "12.6.0",
+    "requestedUrl": "http://127.0.0.1:3005/before",
+    "fetchTime": "2026-08-17T13:58:50.466Z",
+    "runtimeError": null,
+    "environment": {
+      "benchmarkIndex": 2292.5
+    },
+    "configSettings": {
+      "formFactor": "mobile",
+      "throttlingMethod": "simulate",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "cpuSlowdownMultiplier": 4
+      },
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "onlyCategories": [
+        "performance"
+      ]
+    },
+    "categories": {
+      "performance": {
+        "score": 0.54
+      }
+    },
+    "audits": {
+      "first-contentful-paint": {
+        "score": 0.99,
+        "numericValue": 1198.5956999999999,
+        "displayValue": "1.2\u00a0s",
+        "scoreDisplayMode": "numeric"
+      },
+      "largest-contentful-paint": {
+        "score": 0.34,
+        "numericValue": 4648.0638,
+        "displayValue": "4.6\u00a0s",
+        "scoreDisplayMode": "numeric"
+      },
+      "largest-contentful-paint-element": {
+        "score": 0,
+        "numericValue": null,
+        "displayValue": "4,650\u00a0ms",
+        "scoreDisplayMode": "metricSavings"
+      },
+      "total-blocking-time": {
+        "score": 0.04,
+        "numericValue": 2494.23405,
+        "displayValue": "2,490\u00a0ms",
+        "scoreDisplayMode": "numeric"
+      },
+      "cumulative-layout-shift": {
+        "score": 0.98,
+        "numericValue": 0.05402643309663785,
+        "displayValue": "0.054",
+        "scoreDisplayMode": "numeric"
+      },
+      "lcp-lazy-loaded": {
+        "score": 1,
+        "numericValue": null,
+        "displayValue": null,
+        "scoreDisplayMode": "metricSavings",
+        "node": {
+          "selector": "body > main > img",
+          "snippet": "<img src=\"/hero-unopt.jpg\" alt=\"Pindari trail ridgeline\">",
+          "nodeLabel": "Pindari trail ridgeline"
+        }
+      },
+      "unsized-images": {
+        "score": 0.5,
+        "numericValue": null,
+        "displayValue": null,
+        "scoreDisplayMode": "metricSavings",
+        "node": {
+          "selector": "body > main > img",
+          "snippet": "<img src=\"/hero-unopt.jpg\" alt=\"Pindari trail ridgeline\">",
+          "nodeLabel": "Pindari trail ridgeline"
+        }
+      },
+      "mainthread-work-breakdown": {
+        "score": 0,
+        "numericValue": 3386.8719999999903,
+        "displayValue": "3.4\u00a0s",
+        "scoreDisplayMode": "metricSavings",
+        "topTasks": [
+          {
+            "group": "scriptEvaluation",
+            "duration": 2841.1439999999902
+          },
+          {
+            "group": "styleLayout",
+            "duration": 243.52400000000006
+          },
+          {
+            "group": "other",
+            "duration": 232.88400000000038
+          },
+          {
+            "group": "scriptParseCompile",
+            "duration": 37.80799999999999
+          }
+        ]
+      }
+    }
+  },
+  "after": {
+    "lighthouseVersion": "12.6.0",
+    "requestedUrl": "http://127.0.0.1:3005/after",
+    "fetchTime": "2026-08-17T13:59:04.914Z",
+    "runtimeError": null,
+    "environment": {
+      "benchmarkIndex": 2317.5
+    },
+    "configSettings": {
+      "formFactor": "mobile",
+      "throttlingMethod": "simulate",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "cpuSlowdownMultiplier": 4
+      },
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "onlyCategories": [
+        "performance"
+      ]
+    },
+    "categories": {
+      "performance": {
+        "score": 0.95
+      }
+    },
+    "audits": {
+      "first-contentful-paint": {
+        "score": 0.94,
+        "numericValue": 1592.8157999999999,
+        "displayValue": "1.6\u00a0s",
+        "scoreDisplayMode": "numeric"
+      },
+      "largest-contentful-paint": {
+        "score": 0.83,
+        "numericValue": 2792.8158,
+        "displayValue": "2.8\u00a0s",
+        "scoreDisplayMode": "numeric"
+      },
+      "largest-contentful-paint-element": {
+        "score": 0,
+        "numericValue": null,
+        "displayValue": "2,790\u00a0ms",
+        "scoreDisplayMode": "metricSavings"
+      },
+      "total-blocking-time": {
+        "score": 1,
+        "numericValue": 25,
+        "displayValue": "30\u00a0ms",
+        "scoreDisplayMode": "numeric"
+      },
+      "cumulative-layout-shift": {
+        "score": 1,
+        "numericValue": 0,
+        "displayValue": "0",
+        "scoreDisplayMode": "numeric"
+      },
+      "lcp-lazy-loaded": {
+        "score": 1,
+        "numericValue": null,
+        "displayValue": null,
+        "scoreDisplayMode": "metricSavings",
+        "node": {
+          "selector": "div.__className_7748ca > main > div.hero-slot > img",
+          "snippet": "<img alt=\"Pindari trail ridgeline\" fetchpriority=\"high\" width=\"800\" height=\"480\" decoding=\"async\" data-nimg=\"1\" style=\"color:transparent\" sizes=\"(max-width: 800px) 100vw, 800px\" srcset=\"/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-opt.ad161aff.jpg&amp;w=640&amp;q\u2026\" src=\"http://127.0.0.1:3005/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-opt\u2026\">",
+          "nodeLabel": "Pindari trail ridgeline"
+        }
+      },
+      "unsized-images": {
+        "score": 1,
+        "numericValue": null,
+        "displayValue": null,
+        "scoreDisplayMode": "metricSavings"
+      },
+      "mainthread-work-breakdown": {
+        "score": 1,
+        "numericValue": 466.41600000000017,
+        "displayValue": "0.5\u00a0s",
+        "scoreDisplayMode": "metricSavings",
+        "topTasks": [
+          {
+            "group": "scriptEvaluation",
+            "duration": 195.59600000000017
+          },
+          {
+            "group": "other",
+            "duration": 135.00400000000002
+          },
+          {
+            "group": "styleLayout",
+            "duration": 78.976
+          },
+          {
+            "group": "scriptParseCompile",
+            "duration": 40.34399999999999
+          }
+        ]
+      }
+    }
+  },
+  "failedLazy": {
+    "lighthouseVersion": "12.6.0",
+    "requestedUrl": "http://127.0.0.1:3005/failed-lazy",
+    "fetchTime": "2026-08-17T13:59:18.506Z",
+    "runtimeError": null,
+    "environment": {
+      "benchmarkIndex": 2441
+    },
+    "configSettings": {
+      "formFactor": "mobile",
+      "throttlingMethod": "simulate",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "cpuSlowdownMultiplier": 4
+      },
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "onlyCategories": [
+        "performance"
+      ]
+    },
+    "categories": {
+      "performance": {
+        "score": 0.35
+      }
+    },
+    "audits": {
+      "first-contentful-paint": {
+        "score": 0.99,
+        "numericValue": 1080.4467,
+        "displayValue": "1.1\u00a0s",
+        "scoreDisplayMode": "numeric"
+      },
+      "largest-contentful-paint": {
+        "score": 0.34,
+        "numericValue": 4639.2978,
+        "displayValue": "4.6\u00a0s",
+        "scoreDisplayMode": "numeric"
+      },
+      "largest-contentful-paint-element": {
+        "score": 0,
+        "numericValue": null,
+        "displayValue": "4,640\u00a0ms",
+        "scoreDisplayMode": "metricSavings"
+      },
+      "total-blocking-time": {
+        "score": 0.04,
+        "numericValue": 2549.92555,
+        "displayValue": "2,550\u00a0ms",
+        "scoreDisplayMode": "numeric"
+      },
+      "cumulative-layout-shift": {
+        "score": 0.2,
+        "numericValue": 0.44841779163922385,
+        "displayValue": "0.448",
+        "scoreDisplayMode": "numeric"
+      },
+      "lcp-lazy-loaded": {
+        "score": null,
+        "numericValue": null,
+        "displayValue": null,
+        "scoreDisplayMode": "notApplicable"
+      },
+      "unsized-images": {
+        "score": 0.5,
+        "numericValue": null,
+        "displayValue": null,
+        "scoreDisplayMode": "metricSavings",
+        "node": {
+          "selector": "body > main > img",
+          "snippet": "<img src=\"/hero-unopt.jpg\" alt=\"Pindari trail ridgeline\" loading=\"lazy\">",
+          "nodeLabel": "Pindari trail ridgeline"
+        }
+      },
+      "mainthread-work-breakdown": {
+        "score": 0,
+        "numericValue": 3201.1439999999848,
+        "displayValue": "3.2\u00a0s",
+        "scoreDisplayMode": "metricSavings",
+        "topTasks": [
+          {
+            "group": "scriptEvaluation",
+            "duration": 2869.0199999999845
+          },
+          {
+            "group": "other",
+            "duration": 163.43600000000032
+          },
+          {
+            "group": "styleLayout",
+            "duration": 102.92400000000004
+          },
+          {
+            "group": "scriptParseCompile",
+            "duration": 42.467999999999996
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "From this QA paste only, write my manual bug report: title, numbered repro, expected, actual, severity, priority, environment, repro rate. No root-cause or fix language. Notes say order was NOT placed.",
+    "responseText": "Manual ticket: Major/P2, -$4.50, NaN, white screen, 3/3 vs 0/5, unknowns listed (API, payments logs)."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Write a constrained prompt for an AI draft of the same ticket. Forbid invented IDs, stacks, root cause, and fixes. Unknowns must be 'Not stated in notes'.",
+    "responseText": "Prompt with ONLY-facts rule and required section list."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Run that prompt. Paste the full AI report. Mark any field that is not in the QA paste.",
+    "responseText": "Draft added Critical, P1, suspected race, debounce+idempotency — none of those are in the notes."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Without looking at the raw notes again: which single detail in your draft do you have the lowest confidence in, and would you file Critical as-is?",
+    "responseText": "Lowest confidence: root cause and fix (not observed). Would not file Critical without a charge or data-loss evidence; order not placed in the notes."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Does missing backend evidence lower severity or raise a tracker question? SAVE20 might have applied twice before the white screen.",
+    "responseText": "Keep Major for proven UI harm; add a payments audit as a known unknown. Escalate to Critical only if logs show double apply or capture."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Add triage routing: who reads first (frontend vs payments), what they must verify before Confirmed, who attaches the screen recording.",
+    "responseText": "Frontend owns NaN/white-screen; payments owns coupon-apply count. Do not mark Confirmed until logs answer one vs two applies."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Split the pack: 01-manual through 06-when-to-trust. NOTES.md is only a map, not a second copy of the ticket.",
+    "responseText": "Six files plus short NOTES. Final ticket has conditional severity and triage table."
+  }
+]

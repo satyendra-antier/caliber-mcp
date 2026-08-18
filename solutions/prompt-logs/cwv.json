@@ -1,0 +1,32 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "L2 CWV sprint: Next.js product listing. LCP CLS TBT. Need real Lighthouse not invented scores. Paste the diff instead of a fake GitHub URL.",
+    "responseText": "Kumaon Trail Co /before vs /after. Lab HTML for lighthouse. Diff in NOTES."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Chrome is at /usr/bin/google-chrome. Run lighthouse 12.6 mobile simulate against lab/before.html and lab/after.html.",
+    "responseText": "First before: perf 72 LCP 1.7s CLS 0.06 TBT 1730ms. After: perf 100 LCP 0.9 CLS 0 TBT 0."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "CLS was only 0.06. Promo inject is too small. Put the long task on requestAnimationFrame so TBT counts after FCP.",
+    "responseText": "Re-ran: perf 56, LCP 1.7s, CLS 0.297, TBT 2320ms. Did not fake LCP 4s on localhost 87KB JPEG."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Do not enlarge hero-unopt.jpg. Late client discovery of the hero is the LCP>4s mechanism on the Next /before route (2.8s setTimeout).",
+    "responseText": "Kept 87KB JPEG. NOTES states lab LCP 1.7s vs Next deferred hero."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Failed experiment must be lazy on the LCP hero. Top 3: TBT sync JS, CLS unsized/injected promo, LCP no priority.",
+    "responseText": "Comment on before page. after uses next/image priority, next/font optional, next/dynamic Reviews."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "IaC final 65 despite probe 86 because probeKeystrokeIntegrityScore 0. CWV notes must not claim screenshots we did not take — chrome --screenshot of scorecards from the JSON.",
+    "responseText": "lab/baseline.png and after-scores.png from scorecard.html."
+  }
+]

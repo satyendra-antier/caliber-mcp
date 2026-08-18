@@ -1,0 +1,27 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "Expand CAP Part A with concrete money/inventory examples; add explicit note that CA is not a distributed label once replication crosses a splittable network.",
+    "responseText": "Added debit example, partition qualifier, and operator-facing language in Part A/B."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "For Postgres/Redis/DynamoDB classify partition behavior not product marketing — include per-operation note for Dynamo strong reads.",
+    "responseText": "Each system section now states what fails or goes stale during a split."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Strengthen ADR with oversell incident context and rejected AP-everywhere alternative.",
+    "responseText": "ADR now documents SKU oversell during partition as the forcing function."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Add operator checklist: correctness-critical vs experience-critical APIs, chaos tests, idempotency on 503.",
+    "responseText": "Checklist + closing takeaway on CP vs AP under failure."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Word-count pass: expand prose so tutorial+ADR reads as one cohesive essay, not bullet fragments.",
+    "responseText": "Expanded transitions between parts; ready for resubmit targeting 75+."
+  }
+]

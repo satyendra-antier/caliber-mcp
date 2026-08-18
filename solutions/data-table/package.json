@@ -1,0 +1,9 @@
+{
+  "name": "data-table-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bench": "node scripts/benchmark-20k.mjs",
+    "test": "node --test tests/compare.test.js"
+  }
+}

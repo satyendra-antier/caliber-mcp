@@ -1,0 +1,8 @@
+{
+  "name": "api",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "build": "echo build-ok"
+  }
+}

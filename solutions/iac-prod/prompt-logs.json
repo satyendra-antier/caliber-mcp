@@ -1,0 +1,27 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "First IaC submit failed GitHub link and omitted bootstrap/variables.tf/tfvars from the upload. Do not invent a GitHub URL. Include bootstrap, terraform.tfvars.example, NOTES.",
+    "responseText": "Upload those files. Still no public remote. Honesty over a fake github.com URL."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Split each module into main.tf variables.tf outputs.tf. Add validation on ACM ARN, vpc_cidr, Fargate cpu/memory pair via a check block.",
+    "responseText": "Root variables.tf validations. check fargate_cpu_memory_pair. Module file split."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "DRY capacity_provider_strategy into a local used by cluster and service. One healthcheck.js for Dockerfile and ECS. S3 DenyInsecureTransport on assets and state bucket.",
+    "responseText": "modules/compute/locals.tf. app/src/healthcheck.js. bucket policy TLS deny."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "deletion_protection was false while skip_final_snapshot was false. Align them. NAT SPOF compounding RDS AZ failure must be in the runbook with minutes, not only RDS restore.",
+    "responseText": "deletion_protection=true. NOTES: 25-40 min RDS lower bound, 40-60 min if NAT AZ dies with RDS."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "terraform fmt -recursive then validate -backend=false. Do not claim apply ran. Tests must throw Missing expected file rather than raw ENOENT.",
+    "responseText": "fmt + validate. tests/invariants.test.js read() helper."
+  }
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "First CWV submit scored correctness 38: Lighthouse JSON was stubs against lab/*.html, not next start /before /after. Do not measure static HTML. Do not invent GitHub. Do not type fake 0.9s TBT.",
+    "responseText": "Deleted lab HTML. next build + next start -p 3005. Lighthouse 12.6 mobile simulate on /before /after /failed-lazy."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "PRODUCTS duplicated in four files. Extract lib/products.js. Failed lazy experiment must be a real loading=lazy img, not a comment the test greps.",
+    "responseText": "BeforeListing lazyHero prop. /failed-lazy renders loading=lazy. Tests match executable JSX."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Split after into Hero ProductCard Promo. next/font only on after layout so before still has blocking Inter @import. Rename junkHash to simulatedHeavyImportCost. Window-guard the 650ms loop so SSR does not stall.",
+    "responseText": "app/after/{Hero,ProductCard,Promo,layout}.js. simulated-heavy-import.js typeof window guard."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Chrome is /usr/bin/google-chrome. lighthouse@12.6.0 against http://127.0.0.1:3005/before and /after. Keep environment, runtimeError, requestedUrl, LCP node snippet. Extract, do not hand-type scores.",
+    "responseText": "before perf 54 LCP 4.6s CLS 0.054 TBT 2490ms. after 95 / 2.8s / 0 / 30ms. failed-lazy 35 / 4.6s / 0.448 / 2550ms."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Paste the real diff of before listing vs after composition. Tests must assert requestedUrl is :3005/before not lab/before.html, and after LCP/TBT beat before.",
+    "responseText": "audits/changes.diff and invariants.test.js read audits/lighthouse-runs.json."
+  }
+]

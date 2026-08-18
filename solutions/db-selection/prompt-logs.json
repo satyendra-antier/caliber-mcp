@@ -1,0 +1,32 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "First submit failed: spec is financial ledger, user activity event stream queried by time range, product catalogue flexible attrs vs query power. Not a ticket board.",
+    "responseText": "USE_CASES financial_ledger, activity_event_stream, product_catalogue."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Ledger: ACID non-negotiable. Keep mongoish crash vs pg txn tests. Scale path primary then replicas then Citus then NewSQL, do not jump to Cockroach at 200 writes/s.",
+    "responseText": "recommend financial_ledger postgres, scalePath mentions Citus."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Event stream 80k/s. Postgres WAL dies. Cassandra partition (user_id, hour_bucket) clustering occurred_at. eventPartition: same hour same key, next hour different. Timescale still on PG write path.",
+    "responseText": "eventPartition unit test 30min same bucket."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Catalogue: Mongo for weekly merchandising fields. Query power: price/category still need indexes. JSONB+GIN stores blob but facets become expression indexes — that is the SQL flexibility tax. Hybrid SKU in Postgres allowed.",
+    "responseText": "tradeOff.flexibility and tradeOff.queryPower asserted in tests."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Do not claim 80k ingest was measured. POSTGRES_COMFORTABLE_WRITE_QPS is a rule of thumb.",
+    "responseText": "NOTES honesty."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "node:test named cases for all three spec ids. SelectionError unknown_use_case.",
+    "responseText": "tests/selection.test.js three describe blocks."
+  }
+]

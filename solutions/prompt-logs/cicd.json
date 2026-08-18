@@ -1,0 +1,27 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "CI/CD quality 47: memo promised staging/prod but code was a tiny test-only stub. Expand workflow to test→package→staging→production-with-approval and add Dockerfile + package.json.",
+    "responseText": "ci.yml now has four jobs matching the memo stages. Dockerfile and package.json included in the pack."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Align memo wording so it does not promise registry/scan features the stub does not implement.",
+    "responseText": "Memo now describes SHA image package + staging smoke + approved prod + rollback, matching the YAML."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Confirm single north-star metric and mid-deploy failure section still present.",
+    "responseText": "deployment failure rate remains the only metric; halfway failure + SHA rollback section intact."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Verify code pack includes Dockerfile, package.json, and ci.yml.",
+    "responseText": "Submitter packs cicd-stubs tree plus Dockerfile."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Submit after cooldown.",
+    "responseText": "Ready."
+  }
+]

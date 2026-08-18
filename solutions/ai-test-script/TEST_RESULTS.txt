@@ -1,0 +1,47 @@
+TAP version 13
+# Subtest: POST /auth/forgot-password — rate limiting (corrected)
+    # Subtest: M1/M2: always 200 with exact anti-enumeration message
+    ok 1 - M1/M2: always 200 with exact anti-enumeration message
+      ---
+      duration_ms: 25.012502
+      ...
+    # Subtest: M3/M4/M5: allows exactly 3, then 429 with Retry-After; 5th still 429
+    ok 2 - M3/M4/M5: allows exactly 3, then 429 with Retry-After; 5th still 429
+      ---
+      duration_ms: 11.430514
+      ...
+    # Subtest: M6: exhausting one email does not affect another
+    ok 3 - M6: exhausting one email does not affect another
+      ---
+      duration_ms: 11.585603
+      ...
+    # Subtest: M7/M8: window resets 15 minutes after the FIRST request; Retry-After shrinks
+    ok 4 - M7/M8: window resets 15 minutes after the FIRST request; Retry-After shrinks
+      ---
+      duration_ms: 8.38162
+      ...
+    # Subtest: M10: concurrent burst — at most 3 successes for one email
+    ok 5 - M10: concurrent burst — at most 3 successes for one email
+      ---
+      duration_ms: 6.574887
+      ...
+    # Subtest: does not invent 404 for unknown/malformed email
+    ok 6 - does not invent 404 for unknown/malformed email
+      ---
+      duration_ms: 2.517855
+      ...
+    1..6
+ok 1 - POST /auth/forgot-password — rate limiting (corrected)
+  ---
+  duration_ms: 66.738306
+  type: 'suite'
+  ...
+1..1
+# tests 6
+# suites 1
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 243.078665

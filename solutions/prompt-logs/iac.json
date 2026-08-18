@@ -1,0 +1,47 @@
+[
+  {
+    "tool": "cursor",
+    "promptText": "L2 IaC sprint: Terraform AWS with VPC public+private, ECS Fargate API, RDS Postgres private, ALB HTTPS, S3. Three modules networking/compute/database. Remote state S3+DynamoDB. $150 cap. Submit, aim high.",
+    "responseText": "Confirmed module 4090cc04. Building modules + bootstrap backend, not a flat main.tf."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Do not hardcode DB password or AWS keys. Use Secrets Manager. ECS task non-root uid 1000. Least privilege: separate execution vs task role.",
+    "responseText": "manage_master_user_password=true; ECS secrets json-key; task role S3 on one bucket only; USER 1000:1000."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Finance cap $150. Multi-AZ RDS would blow it. Implement single-AZ t4g.micro, one NAT, Fargate Spot. Runbook must say N minutes downtime if the RDS AZ dies.",
+    "responseText": "locals rds_multi_az=false nat_gateway_count=1. NOTES: 25-40 min restore+cutover."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "HTTPS needs ACM. Do not fake a certificate in Terraform. HTTP listener should 301 to 443.",
+    "responseText": "acm_certificate_arn required; ELBSecurityPolicy-TLS13; http_redirect 301."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Do not claim terraform apply ran on real AWS. No gh so do not invent a GitHub URL. Tests should grep HCL invariants.",
+    "responseText": "NOTES honesty. node:test on modules, publicly_accessible false, no db_password variable."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Chicken-egg: S3 backend cannot store the bucket that holds state. How does a new engineer bootstrap?",
+    "responseText": "bootstrap/ local state creates bucket+DynamoDB LockID; then terraform init -backend-config=backend.hcl."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "ECR pull Resource * is broader than needed. Scope execution role to this repo. GetAuthorizationToken still needs *.",
+    "responseText": "aws_ecr_repository.api; ecr pull Resource = repo ARN; GetAuthorizationToken remains *."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "Fargate Spot: API must close HTTP on SIGTERM like the Docker lab or deploys 502.",
+    "responseText": "app/src/server.js SIGTERM server.close; task linuxParameters.initProcessEnabled."
+  },
+  {
+    "tool": "cursor",
+    "promptText": "terraform fmt -check failed on main.tf and database. Run fmt then validate with -backend=false. Do not init a real S3 backend.",
+    "responseText": "fmt applied. validate Success on root and bootstrap with aws 5.100.0."
+  }
+]

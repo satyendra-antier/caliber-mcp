@@ -1,0 +1,8 @@
+{
+  "name": "react-architecture-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/useUsers.test.js"
+  }
+}

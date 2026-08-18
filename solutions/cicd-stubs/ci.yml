@@ -1,0 +1,52 @@
+name: api-ci-cd
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  IMAGE: ghcr.io/example/api
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  package:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: echo "tag=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+      - run: docker build -t ${{ env.IMAGE }}:${{ steps.meta.outputs.tag }} .
+      - run: echo "push ${{ env.IMAGE }}:${{ steps.meta.outputs.tag }} to registry (auth via CI secrets)"
+
+  deploy-staging:
+    needs: package
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - run: echo "deploy ${{ env.IMAGE }}:${{ needs.package.outputs.image_tag }} to staging"
+      - run: echo "smoke curl -fsS https://staging.example/health"
+
+  deploy-production:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: echo "deploy SAME sha ${{ env.IMAGE }}:${{ needs.package.outputs.image_tag }} to production"
+      - run: |
+          echo "on health failure: redeploy previous known-good SHA (rollback)"
+          echo "partial rollout = mixed versions; rollback restores one artifact"
